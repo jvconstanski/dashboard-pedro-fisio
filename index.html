@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Estratégico — Pedro Gomes Fisioterapia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            carbon: { DEFAULT: '#0E100F', mid: '#171A17', hi: '#232823' },
+            verde:  { DEFAULT: '#3D7A4F', hi: '#4E9663', dim: '#2A5436' },
+            areia:  { DEFAULT: '#C8A96E' },
+            'off-white': '#F2F4F0',
+            muted: '#7A8C7D',
+            borda: '#2A3329',
+          },
+          fontFamily: {
+            serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans:  ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono:  ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #0E100F;
+      color: #F2F4F0;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.65;
+      margin: 0;
+    }
+    .font-serif-h { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+    .mono-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #7A8C7D; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #0E100F; }
+    ::-webkit-scrollbar-thumb { background: #2A3329; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3D7A4F; }
+
+    /* Glow ambient */
+    .ambient-glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(61,122,79,0.12), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(200,169,110,0.06), transparent 50%);
+    }
+
+    /* Card base */
+    .card {
+      background: #171A17;
+      border: 1px solid #2A3329;
+      border-radius: 14px;
+      transition: border-color 200ms ease, transform 200ms ease;
+    }
+    .card:hover { border-color: #3D7A4F; }
+    .card-hi { background: #232823; }
+
+    /* Tab button */
+    .tab-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 14px 20px;
+      color: #7A8C7D;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      transition: all 200ms ease;
+      white-space: nowrap;
+      cursor: pointer;
+      background: transparent;
+    }
+    .tab-btn:hover { color: #F2F4F0; background: #171A17; }
+    .tab-btn.active {
+      color: #F2F4F0;
+      background: #171A17;
+      border-color: #3D7A4F;
+      box-shadow: 0 0 0 1px rgba(61,122,79,0.3), 0 8px 24px -12px rgba(61,122,79,0.5);
+    }
+    .tab-btn.active .tab-num { color: #C8A96E; }
+
+    /* Pulse dot */
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #4E9663;
+      box-shadow: 0 0 0 0 rgba(78,150,99,0.7);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(78,150,99,0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(78,150,99,0); }
+      100% { box-shadow: 0 0 0 0 rgba(78,150,99,0); }
+    }
+
+    /* Fade in */
+    .fade-in { animation: fadeIn 400ms ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 4px; background: #232823; border-radius: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #3D7A4F, #4E9663, #C8A96E);
+      transition: width 600ms ease;
+    }
+
+    /* Checkbox */
+    .checkbox {
+      width: 18px; height: 18px; border-radius: 4px;
+      border: 1.5px solid #3D7A4F; background: transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 200ms ease; flex-shrink: 0;
+    }
+    .checkbox.checked { background: #3D7A4F; border-color: #4E9663; }
+    .checkbox svg { opacity: 0; transition: opacity 200ms; }
+    .checkbox.checked svg { opacity: 1; }
+
+    /* Input */
+    .input, .textarea {
+      background: #0E100F;
+      border: 1px solid #2A3329;
+      border-radius: 10px;
+      color: #F2F4F0;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      width: 100%;
+      transition: border-color 200ms;
+    }
+    .input:focus, .textarea:focus { outline: none; border-color: #3D7A4F; }
+
+    /* Badge */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      border: 1px solid #2A3329; background: rgba(61,122,79,0.08);
+      color: #7A8C7D;
+    }
+    .badge.primary { border-color: #3D7A4F; color: #4E9663; }
+    .badge.accent { border-color: #C8A96E; color: #C8A96E; background: rgba(200,169,110,0.08); }
+
+    /* Tooltip */
+    [data-tooltip] { position: relative; }
+
+    /* Print */
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <div id="root" class="relative z-10"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // ════════════════════════════════════════════════
+    // PASSWORD GATE
+    // ════════════════════════════════════════════════
+    const PASSWORD = "ofisioatleta2026";
+    const STORAGE_KEY = "pedro_dashboard_auth_v1";
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xbdqdgag";
+
+    function PasswordGate({ onUnlock }) {
+      const [value, setValue] = useState("");
+      const [error, setError] = useState(false);
+      const [shake, setShake] = useState(false);
+      const inputRef = useRef(null);
+
+      useEffect(() => { inputRef.current?.focus(); }, []);
+
+      const submit = (e) => {
+        e.preventDefault();
+        if (value === PASSWORD) {
+          sessionStorage.setItem(STORAGE_KEY, "1");
+          onUnlock();
+        } else {
+          setError(true);
+          setShake(true);
+          setTimeout(() => setShake(false), 500);
+        }
+      };
+
+      return (
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <div className={`w-full max-w-md fade-in ${shake ? 'animate-shake' : ''}`}>
+            <div className="flex flex-col items-center gap-6 mb-10">
+              <div className="relative">
+                <div className="w-20 h-20 rounded-full border border-verde/50 flex items-center justify-center" style={{background: 'radial-gradient(circle, rgba(61,122,79,0.25), transparent 70%)'}}>
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4E9663" strokeWidth="1.5">
+                    <rect x="5" y="11" width="14" height="9" rx="2"/>
+                    <path d="M8 11V7a4 4 0 1 1 8 0v4"/>
+                  </svg>
+                </div>
+                <div className="pulse-dot absolute -top-1 -right-1"></div>
+              </div>
+              <div className="text-center">
+                <div className="mono-label mb-3">DASHBOARD PRIVADO</div>
+                <h1 className="font-serif-h text-4xl text-off-white mb-2">Pedro Gomes Fisioterapia</h1>
+                <p className="text-muted text-sm">Documento de alinhamento estratégico</p>
+              </div>
+            </div>
+
+            <form onSubmit={submit} className="card p-8">
+              <label className="mono-label block mb-3">Senha de acesso</label>
+              <input
+                ref={inputRef}
+                type="password"
+                className="input mb-4"
+                value={value}
+                onChange={(e) => { setValue(e.target.value); setError(false); }}
+                placeholder="••••••••••••••••"
+              />
+              {error && (
+                <div className="mb-4 px-3 py-2 rounded-md border border-red-900/60 bg-red-950/30 text-xs text-red-300 font-mono">
+                  Senha incorreta. Tente novamente.
+                </div>
+              )}
+              <button
+                type="submit"
+                className="w-full py-3 rounded-lg bg-verde hover:bg-verde-hi transition-colors text-off-white font-medium tracking-wide flex items-center justify-center gap-2"
+              >
+                <span>Desbloquear</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </form>
+
+            <p className="text-center mono-label mt-8">JC • PREPARADO POR JOÃO CONSTANSKI</p>
+          </div>
+          <style>{`
+            @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+            .animate-shake { animation: shake 400ms ease; }
+          `}</style>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // HEADER
+    // ════════════════════════════════════════════════
+    function Header({ progress, onLogout }) {
+      const [time, setTime] = useState(new Date());
+      useEffect(() => {
+        const t = setInterval(() => setTime(new Date()), 60000);
+        return () => clearInterval(t);
+      }, []);
+
+      return (
+        <header className="border-b border-borda bg-carbon/80 backdrop-blur-sm sticky top-0 z-30 no-print">
+          <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between gap-6 flex-wrap">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-lg border border-verde/40 flex items-center justify-center" style={{background: 'rgba(61,122,79,0.12)'}}>
+                <span className="font-serif-h text-areia text-xl">P</span>
+              </div>
+              <div>
+                <div className="mono-label mb-1">DASHBOARD ESTRATÉGICO</div>
+                <h1 className="font-serif-h text-xl text-off-white leading-none">Pedro Gomes Fisioterapia</h1>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-6">
+              <div className="hidden md:flex flex-col items-end">
+                <div className="mono-label mb-1">CHECKLIST AÇÕES</div>
+                <div className="flex items-center gap-3">
+                  <div className="progress-bar w-32"><div className="progress-fill" style={{width: `${progress}%`}}></div></div>
+                  <span className="font-mono text-xs text-off-white">{progress}%</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-borda bg-carbon-mid">
+                <div className="pulse-dot"></div>
+                <span className="mono-label" style={{color:'#4E9663'}}>AO VIVO</span>
+              </div>
+              <button
+                onClick={onLogout}
+                className="mono-label hover:text-off-white transition-colors px-3 py-1.5 rounded-md border border-borda hover:border-verde"
+                title="Sair"
+              >
+                SAIR
+              </button>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // TABS NAV
+    // ════════════════════════════════════════════════
+    const TABS = [
+      { id: 'posicionamento', num: '01', label: 'Posicionamento' },
+      { id: 'paciente',       num: '02', label: 'Paciente Ideal' },
+      { id: 'instagram',      num: '03', label: 'Instagram' },
+      { id: 'infra',          num: '04', label: 'Infraestrutura' },
+      { id: 'acoes',          num: '05', label: 'Ações & Perguntas' },
+    ];
+
+    function TabsNav({ active, setActive }) {
+      return (
+        <nav className="max-w-7xl mx-auto px-6 pt-8 no-print">
+          <div className="flex gap-2 overflow-x-auto pb-2">
+            {TABS.map(t => (
+              <button
+                key={t.id}
+                onClick={() => setActive(t.id)}
+                className={`tab-btn ${active === t.id ? 'active' : ''}`}
+              >
+                <span className="tab-num mr-2" style={{color: active === t.id ? '#C8A96E' : '#2A3329'}}>{t.num}</span>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </nav>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // REUSABLE: SECTION HEADER
+    // ════════════════════════════════════════════════
+    function SectionHeader({ eyebrow, title, sub }) {
+      return (
+        <div className="mb-10">
+          <div className="mono-label mb-3">{eyebrow}</div>
+          <h2 className="font-serif-h text-4xl md:text-5xl text-off-white leading-tight mb-3">{title}</h2>
+          {sub && <p className="text-muted max-w-2xl">{sub}</p>}
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // TAB 1 — POSICIONAMENTO
+    // ════════════════════════════════════════════════
+    function TabPosicionamento() {
+      const [activePillar, setActivePillar] = useState(0);
+      const pillars = [
+        { title: 'Evidência', desc: 'Tudo o que você faz tem embasamento científico. Sem modinha, sem achismo.', icon: '📊' },
+        { title: 'Movimento', desc: 'Reabilitação ativa, não passiva. O paciente participa da própria recuperação.', icon: '🏃' },
+        { title: 'Atleta entende atleta', desc: 'Você fala a mesma língua de quem pratica esporte.', icon: '🏈' },
+      ];
+      const diffs = [
+        'Atleta ativo (futebol americano — esporte de nicho com identidade forte)',
+        'Formação UFPR — reconhecida',
+        'Atendimento individualizado vs. volume de clínicas',
+        'História real: lesão → fisioterapia → ajudar outros atletas',
+      ];
+      const refs = [
+        { handle: '@jtperformance', desc: 'Linguagem de alta performance, visual sólido' },
+        { handle: '@fourfisio', desc: 'Conteúdo educativo + bastidores' },
+      ];
+
+      return (
+        <div className="fade-in">
+          <SectionHeader
+            eyebrow="PARTE 01 — QUEM VOCÊ É NO MERCADO"
+            title="Seu posicionamento"
+            sub="Essa é a declaração que diferencia você de qualquer outro fisioterapeuta esportivo. É exclusivamente sua."
+          />
+
+          {/* Statement Hero */}
+          <div className="card p-8 md:p-12 mb-10 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 opacity-20" style={{background: 'radial-gradient(circle, #3D7A4F, transparent 70%)'}}></div>
+            <div className="mono-label mb-6">STATEMENT DE POSICIONAMENTO</div>
+            <blockquote className="font-serif-h text-2xl md:text-4xl text-off-white leading-tight relative z-10">
+              "O fisioterapeuta que já foi atleta —<br/>
+              <span className="text-areia">e sabe o que você precisa</span> para voltar ao esporte."
+            </blockquote>
+            <div className="mt-8 flex items-center gap-3">
+              <div className="h-px flex-1 bg-borda"></div>
+              <span className="mono-label">CONFIRMADO ✓</span>
+              <div className="h-px flex-1 bg-borda"></div>
+            </div>
+          </div>
+
+          {/* Proposta de valor */}
+          <div className="card p-8 mb-10">
+            <div className="mono-label mb-4">PROPOSTA DE VALOR</div>
+            <p className="font-serif-h text-xl md:text-2xl text-off-white leading-snug">
+              "Reabilitação baseada em movimento para atletas que querem mais do que parar de sentir dor — <span className="text-areia">querem voltar a competir</span>."
+            </p>
+          </div>
+
+          {/* Pilares interativos */}
+          <div className="mb-10">
+            <div className="mono-label mb-4">3 PILARES DA ABORDAGEM</div>
+            <div className="grid md:grid-cols-3 gap-4">
+              {pillars.map((p, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActivePillar(i)}
+                  className={`card p-6 text-left transition-all ${activePillar === i ? 'border-verde-hi' : ''}`}
+                  style={activePillar === i ? {boxShadow: '0 0 0 1px #3D7A4F, 0 12px 40px -20px rgba(61,122,79,0.6)'} : {}}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-3xl">{p.icon}</span>
+                    <span className="mono-label">0{i+1}</span>
+                  </div>
+                  <h3 className="font-serif-h text-2xl text-off-white mb-2">{p.title}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{p.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Diferenciais + Referências */}
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="card p-8">
+              <div className="mono-label mb-4">COM QUEM VOCÊ COMPETE (E POR QUE GANHA)</div>
+              <p className="text-sm text-muted mb-6">Você não compete com clínicas genericamente. Compete com fisioterapeutas esportivos com presença digital. A diferença:</p>
+              <ul className="space-y-3">
+                {diffs.map((d, i) => (
+                  <li key={i} className="flex gap-3">
+                    <div className="w-6 h-6 rounded-full border border-verde flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4E9663" strokeWidth="3"><path d="M5 12l5 5L20 7"/></svg>
+                    </div>
+                    <span className="text-sm text-off-white/90">{d}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="card p-8">
+              <div className="mono-label mb-4">REFERÊNCIAS QUE VOCÊ CITOU</div>
+              <p className="text-sm text-muted mb-6">Seu perfil pode combinar o melhor dos dois, com o diferencial da identidade atlética pessoal.</p>
+              <div className="space-y-4">
+                {refs.map((r, i) => (
+                  <div key={i} className="p-4 rounded-lg border border-borda hover:border-verde/60 transition-colors bg-carbon-hi">
+                    <div className="font-mono text-areia text-sm mb-1">{r.handle}</div>
+                    <div className="text-sm text-muted">{r.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // TAB 2 — PACIENTE IDEAL
+    // ════════════════════════════════════════════════
+    function TabPaciente() {
+      const [selected, setSelected] = useState(0);
+      const personas = [
+        {
+          tag: 'PRINCIPAL',
+          title: 'O Atleta Lesionado',
+          idade: '20–40 anos',
+          perfil: 'Homem ou mulher',
+          esportes: ['Corrida', 'Futebol Americano', 'CrossFit', 'Natação', 'Triathlon', 'Futebol'],
+          nivel: 'Amador competitivo → Alto rendimento',
+          dor: 'Já passou por fisio tradicional e ficou frustrado com os resultados.',
+          desejo: 'Voltar a treinar e competir, não só parar de sentir dor.',
+          escolha: [
+            'Ver que você também é atleta (credibilidade imediata)',
+            'Entender que você usa movimento, não apenas aparelhos passivos',
+            'Cases de outros atletas que voltaram ao esporte',
+          ],
+        },
+        {
+          tag: 'SECUNDÁRIO',
+          title: 'O Profissional Ativo com Limitação Funcional',
+          idade: '40–60 anos',
+          perfil: 'Homem ou mulher',
+          esportes: ['Professor', 'Arquiteto', 'Bombeiro', '+ atividade física'],
+          nivel: 'Pós-cirúrgico ou condição crônica',
+          dor: 'Limitação que afeta o trabalho ou a vida diária.',
+          desejo: 'Retomar a rotina normal sem dependência.',
+          escolha: [
+            'Clareza no protocolo (quanto tempo leva, o que esperar)',
+            'Atenção aos detalhes e acompanhamento personalizado',
+          ],
+        },
+      ];
+      const p = personas[selected];
+
+      return (
+        <div className="fade-in">
+          <SectionHeader
+            eyebrow="PARTE 02 — SEU PACIENTE IDEAL"
+            title="Quem são as pessoas que você atende"
+            sub="Dois perfis principais que devem ser validados com os pacientes que você atende hoje."
+          />
+
+          {/* Seletor */}
+          <div className="grid md:grid-cols-2 gap-4 mb-8">
+            {personas.map((pp, i) => (
+              <button
+                key={i}
+                onClick={() => setSelected(i)}
+                className={`card p-6 text-left ${selected === i ? 'border-verde-hi' : ''}`}
+                style={selected === i ? {boxShadow: '0 0 0 1px #3D7A4F'} : {}}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className={`badge ${i === 0 ? 'primary' : 'accent'}`}>{pp.tag}</span>
+                  <span className="mono-label">PERFIL 0{i+1}</span>
+                </div>
+                <h3 className="font-serif-h text-2xl text-off-white">{pp.title}</h3>
+                <div className="mt-2 text-xs text-muted">{pp.idade} • {pp.perfil}</div>
+              </button>
+            ))}
+          </div>
+
+          {/* Detalhamento */}
+          <div className="card p-8 md:p-10 mb-8">
+            <div className="grid md:grid-cols-2 gap-8">
+              <div>
+                <div className="mono-label mb-3">DADOS DEMOGRÁFICOS</div>
+                <div className="space-y-3 mb-8">
+                  <div className="flex justify-between border-b border-borda pb-2">
+                    <span className="text-muted text-sm">Idade</span>
+                    <span className="text-off-white text-sm font-medium">{p.idade}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-borda pb-2">
+                    <span className="text-muted text-sm">Perfil</span>
+                    <span className="text-off-white text-sm font-medium">{p.perfil}</span>
+                  </div>
+                  <div className="flex justify-between border-b border-borda pb-2">
+                    <span className="text-muted text-sm">Nível</span>
+                    <span className="text-off-white text-sm font-medium text-right">{p.nivel}</span>
+                  </div>
+                </div>
+
+                <div className="mono-label mb-3">{selected === 0 ? 'ESPORTES' : 'PERFIL PROFISSIONAL'}</div>
+                <div className="flex flex-wrap gap-2">
+                  {p.esportes.map((e, i) => (
+                    <span key={i} className="badge">{e}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="mono-label mb-3">DOR ATUAL</div>
+                <div className="p-4 rounded-lg border border-red-900/40 bg-red-950/10 mb-6">
+                  <p className="text-sm text-off-white/90 italic">"{p.dor}"</p>
+                </div>
+
+                <div className="mono-label mb-3">O QUE MAIS QUER</div>
+                <div className="p-4 rounded-lg border border-verde/50 bg-verde-dim/30 mb-6" style={{background:'rgba(42,84,54,0.3)'}}>
+                  <p className="text-sm text-off-white font-medium">{p.desejo}</p>
+                </div>
+
+                <div className="mono-label mb-3">POR QUE ESCOLHE VOCÊ</div>
+                <ul className="space-y-2">
+                  {p.escolha.map((e, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-off-white/90">
+                      <span className="text-areia">→</span>
+                      <span>{e}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="card p-6 border-areia/30" style={{background:'rgba(200,169,110,0.04)'}}>
+            <div className="flex gap-4 items-start">
+              <div className="w-8 h-8 rounded-full border border-areia flex items-center justify-center flex-shrink-0 text-areia">?</div>
+              <div>
+                <div className="font-medium text-off-white mb-1">Pergunta para você validar</div>
+                <p className="text-sm text-muted">Esses dois perfis fazem sentido com os pacientes que você atende hoje? Tem algum perfil que aparece muito e não está aqui?</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // TAB 3 — INSTAGRAM
+    // ════════════════════════════════════════════════
+    function TabInstagram() {
+      const [week, setWeek] = useState(0);
+
+      const contentMix = [
+        { label: 'Educativo', pct: 40, ex: '"Por que repouso total não trata tendinite"' },
+        { label: 'História e identidade', pct: 20, ex: '"Fui atleta de triathlon, me lesionei, e isso me trouxe até aqui"' },
+        { label: 'Resultados e cases', pct: 20, ex: '"Paciente voltou a correr após 2 meses de protocolo"' },
+        { label: 'Bastidores', pct: 10, ex: '"Como é uma avaliação no meu consultório"' },
+        { label: 'Comunidade esportiva', pct: 10, ex: 'Presença nos jogos, treinos do time' },
+      ];
+
+      const destaques = [
+        { t: 'Sobre mim', d: 'História, formação, esporte' },
+        { t: 'Como funciona', d: 'Avaliação → protocolo → resultado' },
+        { t: 'Resultados', d: 'Cases e depoimentos' },
+        { t: 'Lesões comuns', d: 'Conteúdo educativo' },
+        { t: 'Agendamento', d: 'Como marcar sessão' },
+        { t: 'FAQ', d: 'Perguntas frequentes' },
+      ];
+
+      const weeks = [
+        {
+          titulo: 'Semana 01 — Apresentação',
+          posts: [
+            { tipo: 'Reel', t: '"Fui atleta, me lesionei, e isso mudou minha vida"', sub: 'Sua história' },
+            { tipo: 'Carrossel', t: '"3 sinais de que sua fisioterapia não está funcionando"', sub: 'Educativo' },
+            { tipo: 'Reel', t: '"O que é reabilitação baseada em movimento"', sub: 'Educativo' },
+            { tipo: 'Post', t: 'Como funciona uma avaliação no meu consultório', sub: 'Bastidores' },
+          ],
+        },
+        {
+          titulo: 'Semana 02 — Educação + Prova',
+          posts: [
+            { tipo: 'Carrossel', t: '"LCA: o que esperar de cada fase da reabilitação"', sub: 'Educativo' },
+            { tipo: 'Reel', t: 'Bastidores de um protocolo real', sub: 'Bastidores' },
+            { tipo: 'Carrossel', t: '"Dor no joelho durante a corrida? Pode ser isso..."', sub: 'Educativo' },
+            { tipo: 'Post', t: 'Bastidores do jogo/treino do time', sub: 'Comunidade' },
+          ],
+        },
+        {
+          titulo: 'Semana 03 — Conexão + Aprofundamento',
+          posts: [
+            { tipo: 'Carrossel', t: '"Tendinite: por que repouso total não é a resposta"', sub: 'Educativo' },
+            { tipo: 'Reel', t: '"Por que escolhi fisioterapia esportiva"', sub: 'Identidade' },
+            { tipo: 'Carrossel', t: '"O que acontece nas primeiras 3 sessões comigo"', sub: 'Bastidores' },
+            { tipo: 'Post', t: 'Case de paciente (resultados)', sub: 'Resultados' },
+          ],
+        },
+        {
+          titulo: 'Semana 04 — Conversão',
+          posts: [
+            { tipo: 'Carrossel', t: '"Pós-cirurgia de quadril: 5 perguntas que todo paciente faz"', sub: 'Educativo' },
+            { tipo: 'Reel', t: 'Mensagem de valor para atletas', sub: 'Identidade' },
+            { tipo: 'Carrossel', t: '"Avulso ou protocolo — qual é o certo para você?"', sub: 'Conversão' },
+            { tipo: 'Post', t: 'CTA direto para agendamento', sub: 'Conversão' },
+          ],
+        },
+      ];
+
+      const requisitos = [
+        'Fotos no consultório (briefing a ser enviado)',
+        'Gravar 4 vídeos curtos (roteiros a preparar)',
+        'Depoimentos de 2–3 pacientes (texto ou vídeo 30s)',
+      ];
+
+      return (
+        <div className="fade-in">
+          <SectionHeader
+            eyebrow="PARTE 03 — SEU INSTAGRAM"
+            title="Estratégia de conteúdo"
+            sub="Perfil profissional, destaques, frequência, mix de conteúdo e calendário editorial das primeiras 4 semanas."
+          />
+
+          {/* Bio + Username */}
+          <div className="grid md:grid-cols-3 gap-6 mb-10">
+            <div className="card p-6">
+              <div className="mono-label mb-2">USERNAME</div>
+              <div className="flex items-center gap-2 mb-3">
+                <span className="font-serif-h text-2xl text-areia">@o.fisioatleta</span>
+                <span className="badge primary">✓ CONFIRMADO</span>
+              </div>
+              <div className="text-xs text-muted">Nome de usuário do Instagram</div>
+            </div>
+
+            <div className="card p-6 md:col-span-2">
+              <div className="mono-label mb-3">BIO SUGERIDA</div>
+              <pre className="font-mono text-xs text-off-white bg-carbon rounded-lg p-4 border border-borda whitespace-pre-wrap leading-relaxed">{`Pedro Gomes | Fisioterapeuta Esportivo 🏈
+CREFITO • UFPR • Atleta de Futebol Americano
+Reabilitação baseada em evidências e movimento
+📍 Curitiba • Presencial e Online
+👇 Agende sua avaliação
+[link]`}</pre>
+              <div className="mt-3 text-xs text-areia">⚠ Pendente: confirmar número do CREFITO</div>
+            </div>
+          </div>
+
+          {/* Destaques */}
+          <div className="mb-10">
+            <div className="mono-label mb-4">6 DESTAQUES FIXOS DO PERFIL</div>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              {destaques.map((d, i) => (
+                <div key={i} className="card p-5 text-center">
+                  <div className="w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center" style={{background:'radial-gradient(circle, rgba(61,122,79,0.3), rgba(200,169,110,0.1))', border: '1px solid #3D7A4F'}}>
+                    <span className="font-serif-h text-lg text-areia">{String(i+1).padStart(2,'0')}</span>
+                  </div>
+                  <div className="font-medium text-off-white text-sm mb-1">{d.t}</div>
+                  <div className="text-xs text-muted">{d.d}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Frequência */}
+          <div className="grid md:grid-cols-2 gap-6 mb-10">
+            <div className="card p-8">
+              <div className="mono-label mb-4">FREQUÊNCIA NO FEED</div>
+              <div className="font-serif-h text-5xl text-areia mb-2">4–5</div>
+              <div className="text-off-white font-medium mb-1">posts por semana</div>
+              <div className="text-xs text-muted">Posts + Reels</div>
+            </div>
+            <div className="card p-8">
+              <div className="mono-label mb-4">STORIES</div>
+              <div className="font-serif-h text-5xl text-areia mb-2">Diário</div>
+              <div className="text-off-white font-medium mb-1">Bastidores, enquetes, CTAs</div>
+              <div className="text-xs text-muted">Natural, não precisa ser elaborado</div>
+            </div>
+          </div>
+
+          {/* Mix de conteúdo — barras animadas */}
+          <div className="card p-8 mb-10">
+            <div className="mono-label mb-6">MIX DE CONTEÚDO</div>
+            <div className="space-y-5">
+              {contentMix.map((c, i) => (
+                <div key={i}>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <span className="text-off-white font-medium">{c.label}</span>
+                      <span className="text-xs text-muted italic">{c.ex}</span>
+                    </div>
+                    <span className="font-mono text-areia text-sm">{c.pct}%</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-carbon-hi overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${c.pct * 2.5}%`,
+                        maxWidth: '100%',
+                        background: `linear-gradient(90deg, #3D7A4F, ${c.pct >= 30 ? '#C8A96E' : '#4E9663'})`,
+                        transition: 'width 800ms ease'
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Calendário editorial */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
+              <div className="mono-label">CALENDÁRIO EDITORIAL — PRIMEIRAS 4 SEMANAS</div>
+              <div className="flex gap-2">
+                {weeks.map((w, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setWeek(i)}
+                    className={`px-3 py-1.5 rounded-md font-mono text-xs transition-all ${week === i ? 'bg-verde text-off-white' : 'bg-carbon-mid text-muted hover:text-off-white border border-borda'}`}
+                  >
+                    S{i+1}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="card p-8">
+              <h3 className="font-serif-h text-2xl text-off-white mb-6">{weeks[week].titulo}</h3>
+              <div className="grid md:grid-cols-2 gap-4">
+                {weeks[week].posts.map((post, i) => (
+                  <div key={i} className="p-5 rounded-lg border border-borda bg-carbon-hi hover:border-verde/60 transition-colors">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="badge primary">{post.tipo}</span>
+                      <span className="mono-label">DIA {i+1}</span>
+                    </div>
+                    <div className="text-off-white text-sm font-medium mb-2">{post.t}</div>
+                    <div className="text-xs text-muted">{post.sub}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Requisitos */}
+          <div className="card p-6 border-areia/30" style={{background:'rgba(200,169,110,0.04)'}}>
+            <div className="mono-label mb-4" style={{color:'#C8A96E'}}>O QUE PRECISO DE VOCÊ PARA PRODUZIR</div>
+            <ul className="space-y-2">
+              {requisitos.map((r, i) => (
+                <li key={i} className="flex gap-3 text-sm text-off-white/90">
+                  <span className="text-areia">□</span>
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // TAB 4 — INFRAESTRUTURA
+    // ════════════════════════════════════════════════
+    function TabInfra() {
+      const [copied, setCopied] = useState(null);
+      const [activeTemplate, setActiveTemplate] = useState(0);
+
+      const copy = (text, id) => {
+        navigator.clipboard.writeText(text);
+        setCopied(id);
+        setTimeout(() => setCopied(null), 2000);
+      };
+
+      const comparison = [
+        { label: 'Taxa débito',            infinite: '0,75–1,37%', sumup: '1,09–1,85%',  winner: 'infinite' },
+        { label: 'Taxa crédito à vista',   infinite: '2,69–3,15%', sumup: '3,49–4,49%',  winner: 'infinite' },
+        { label: 'Pix',                    infinite: '0% (grátis)', sumup: '0,90%',       winner: 'infinite' },
+        { label: 'Repasse',                infinite: 'D+1',        sumup: 'D+0/1',        winner: 'tie' },
+        { label: 'Exige CNPJ',             infinite: 'Sim (MEI)',  sumup: 'Não',          winner: 'sumup' },
+        { label: 'Avaliação Reclame Aqui', infinite: '8,9/10',     sumup: '8,4/10',       winner: 'infinite' },
+      ];
+
+      const templates = [
+        {
+          t: 'Confirmação de agendamento',
+          d: 'Enviar após o pagamento',
+          text: `Oi, [nome]! Tudo certo — sua avaliação está confirmada! 🎯
+
+📅 Data: [dia da semana], [data]
+🕐 Horário: [hora]
+📍 Endereço: [endereço]
+
+Qualquer dúvida ou imprevisto, pode me chamar aqui.
+Até lá! 👊`,
+        },
+        {
+          t: 'Lembrete 24h antes',
+          d: 'Enviar na véspera, entre 18h–19h',
+          text: `Oi, [nome]! Pedro aqui.
+Só passando para lembrar que amanhã temos sua sessão! 😊
+
+📅 Amanhã, [data]
+🕐 [hora]
+📍 [endereço]
+
+Se precisar reagendar, me avisa até hoje à noite.
+Até amanhã! 💪`,
+        },
+        {
+          t: 'Follow-up pós-alta',
+          d: 'Enviar ~30 dias depois',
+          text: `Oi, [nome]! Pedro aqui.
+Já faz um mês desde a sua alta — como você está? 😊
+
+Conseguiu manter os exercícios? Voltou [ao esporte / ao trabalho]?
+
+Qualquer coisa, pode me chamar. Estou por aqui!`,
+        },
+        {
+          t: 'Solicitação de depoimento',
+          d: 'Após resposta positiva ao follow-up',
+          text: `Que ótimo, [nome]! Fico muito feliz em saber que está bem! 🙌
+
+Te peço um favor: você toparia deixar um depoimento rápido sobre o tratamento?
+Pode ser um texto curto ou até um vídeo de 30 segundos.
+
+Me ajuda muito e vai ajudar outros atletas que estão passando pela mesma situação que você passou.
+
+O que acha? 😊`,
+        },
+      ];
+
+      return (
+        <div className="fade-in">
+          <SectionHeader
+            eyebrow="PARTE 04 — INFRAESTRUTURA OPERACIONAL"
+            title="As ferramentas do seu dia a dia"
+            sub="Agendamento, pagamento, MEI, conta bancária, e-mail e templates de WhatsApp prontos para usar."
+          />
+
+          {/* Calendly */}
+          <div className="card p-8 mb-6">
+            <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
+              <div>
+                <div className="mono-label mb-2">AGENDAMENTO ONLINE</div>
+                <h3 className="font-serif-h text-3xl text-off-white">Calendly</h3>
+              </div>
+              <span className="badge primary">GRATUITO</span>
+            </div>
+            <p className="text-muted text-sm mb-6">Um link compartilhável. O paciente escolhe o horário, preenche os dados e recebe confirmação automática por e-mail. Integra com seu Google Agenda.</p>
+
+            <div className="grid md:grid-cols-2 gap-4 mb-6">
+              <div className="p-4 rounded-lg border border-borda bg-carbon-hi">
+                <div className="font-mono text-xs text-areia mb-1">TIPO 01</div>
+                <div className="text-off-white font-medium mb-1">Avaliação Inicial</div>
+                <div className="text-xs text-muted">60 minutos</div>
+              </div>
+              <div className="p-4 rounded-lg border border-borda bg-carbon-hi">
+                <div className="font-mono text-xs text-areia mb-1">TIPO 02</div>
+                <div className="text-off-white font-medium mb-1">Sessão de Fisioterapia</div>
+                <div className="text-xs text-muted">50 minutos</div>
+              </div>
+            </div>
+
+            <div className="mono-label mb-3">FLUXO APÓS AGENDAMENTO</div>
+            <div className="flex items-center gap-2 flex-wrap">
+              {['Paciente agenda pelo link','Pedro recebe notificação','Pedro envia link de pagamento','Pagamento confirmado = consulta confirmada'].map((s, i, arr) => (
+                <React.Fragment key={i}>
+                  <div className="px-3 py-2 rounded-md bg-carbon-hi border border-borda text-xs text-off-white">{s}</div>
+                  {i < arr.length - 1 && <span className="text-areia">→</span>}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* InfinitePay vs SumUp */}
+          <div className="card p-8 mb-6">
+            <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
+              <div>
+                <div className="mono-label mb-2">PAGAMENTO (TAP TO PAY)</div>
+                <h3 className="font-serif-h text-3xl text-off-white">InfinitePay <span className="text-muted text-lg">vs. SumUp</span></h3>
+              </div>
+              <span className="badge accent">RECOMENDADO: INFINITEPAY</span>
+            </div>
+            <p className="text-muted text-sm mb-6">Um app no celular que transforma iPhone ou Android em maquininha. O cartão do paciente aproxima do seu celular.</p>
+
+            <div className="rounded-lg border border-borda overflow-hidden">
+              <div className="grid grid-cols-3 bg-carbon-hi">
+                <div className="p-4 mono-label">CRITÉRIO</div>
+                <div className="p-4 mono-label text-center" style={{color:'#4E9663'}}>INFINITEPAY</div>
+                <div className="p-4 mono-label text-center">SUMUP</div>
+              </div>
+              {comparison.map((c, i) => (
+                <div key={i} className={`grid grid-cols-3 border-t border-borda ${i % 2 === 0 ? 'bg-carbon/40' : ''}`}>
+                  <div className="p-4 text-sm text-muted">{c.label}</div>
+                  <div className={`p-4 text-sm text-center ${c.winner === 'infinite' ? 'text-areia font-medium' : 'text-off-white'}`}>{c.infinite}</div>
+                  <div className={`p-4 text-sm text-center ${c.winner === 'sumup' ? 'text-areia font-medium' : 'text-off-white'}`}>{c.sumup}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 p-4 rounded-lg border border-areia/40" style={{background:'rgba(200,169,110,0.06)'}}>
+              <div className="text-sm text-off-white">
+                <strong className="text-areia">Atenção:</strong> InfinitePay exige CNPJ — por isso o MEI precisa ser aberto primeiro. Se quiser começar a cobrar antes de ter o MEI, a SumUp aceita PF como segunda opção.
+              </div>
+            </div>
+          </div>
+
+          {/* MEI */}
+          <div className="card p-8 mb-6">
+            <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
+              <div>
+                <div className="mono-label mb-2">URGENTE — ESTA SEMANA</div>
+                <h3 className="font-serif-h text-3xl text-off-white">Abrir MEI</h3>
+              </div>
+              <span className="badge" style={{borderColor:'#E05C5C', color:'#E05C5C'}}>⚡ PRIORIDADE</span>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <div className="mono-label mb-3">POR QUE É URGENTE</div>
+                <ul className="space-y-2 text-sm">
+                  {['Criar conta InfinitePay (melhor taxa do mercado)','Emitir nota fiscal','Abrir conta bancária PJ','Ter CNPJ para se apresentar profissionalmente'].map((x, i) => (
+                    <li key={i} className="flex gap-2 text-off-white/90"><span className="text-areia">×</span> Sem MEI você não consegue: <span className="text-off-white">{x}</span></li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <div className="mono-label mb-3">COMO ABRIR (5 MINUTOS, GRÁTIS)</div>
+                <ol className="space-y-2 text-sm">
+                  {['Acessar gov.br/mei no navegador','Clicar em "Formalize-se"','Login com conta gov.br (CPF + senha)','Preencher: endereço, CNAE 8650-0/04 — Fisioterapia','CNPJ gerado na hora em PDF'].map((x, i) => (
+                    <li key={i} className="flex gap-2 text-off-white/90">
+                      <span className="font-mono text-areia flex-shrink-0 w-5">{i+1}.</span>
+                      <span>{x}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-lg border border-borda bg-carbon-hi">
+                <div className="mono-label mb-1">CUSTO MENSAL</div>
+                <div className="font-serif-h text-2xl text-off-white">~R$ 70</div>
+                <div className="text-xs text-muted">DAS MEI (imposto fixo)</div>
+              </div>
+              <div className="p-4 rounded-lg border border-borda bg-carbon-hi">
+                <div className="mono-label mb-1">LIMITE DE FATURAMENTO</div>
+                <div className="font-serif-h text-2xl text-off-white">R$ 81.000</div>
+                <div className="text-xs text-muted">por ano</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Conta PJ + Email */}
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <div className="card p-8">
+              <div className="mono-label mb-2">CONTA BANCÁRIA PJ</div>
+              <h3 className="font-serif-h text-2xl text-off-white mb-4">Nubank PJ <span className="text-muted text-sm">ou Inter PJ</span></h3>
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg border border-verde/50 bg-verde-dim/20" style={{background:'rgba(42,84,54,0.2)'}}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-medium text-off-white text-sm">Nubank PJ</span>
+                    <span className="badge primary">RECOMENDADO</span>
+                  </div>
+                  <div className="text-xs text-muted">App, 10 minutos, com CNPJ. App excelente e suporte ágil.</div>
+                </div>
+                <div className="p-3 rounded-lg border border-borda bg-carbon-hi">
+                  <div className="font-medium text-off-white text-sm mb-1">Banco Inter PJ</div>
+                  <div className="text-xs text-muted">Investimentos e marketplace.</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card p-8">
+              <div className="mono-label mb-2">E-MAIL PROFISSIONAL</div>
+              <h3 className="font-serif-h text-2xl text-off-white mb-4">Gmail agora, domínio depois</h3>
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg border border-borda bg-carbon-hi">
+                  <div className="text-xs mono-label mb-1">AGORA (GRATUITO)</div>
+                  <div className="font-mono text-sm text-areia">pedrogomes.fisio@gmail.com</div>
+                  <div className="font-mono text-sm text-areia">pedro.fisioterapia@gmail.com</div>
+                </div>
+                <div className="p-3 rounded-lg border border-borda bg-carbon-hi">
+                  <div className="text-xs mono-label mb-1">NO FUTURO (R$ 2.000+/MÊS)</div>
+                  <div className="font-mono text-sm text-off-white">pedro@pedrogomesfisio.com.br</div>
+                  <div className="text-xs text-muted mt-1">Workspace ~R$ 30/mês + R$ 40/ano pelo domínio</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Templates WhatsApp */}
+          <div className="card p-8">
+            <div className="mono-label mb-2">TEMPLATES WHATSAPP</div>
+            <h3 className="font-serif-h text-3xl text-off-white mb-6">Mensagens prontas para usar</h3>
+
+            <div className="flex gap-2 mb-6 flex-wrap">
+              {templates.map((tp, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveTemplate(i)}
+                  className={`px-4 py-2 rounded-md text-xs font-mono transition-all ${activeTemplate === i ? 'bg-verde text-off-white border border-verde-hi' : 'bg-carbon-hi text-muted border border-borda hover:text-off-white'}`}
+                >
+                  {String(i+1).padStart(2,'0')} · {tp.t}
+                </button>
+              ))}
+            </div>
+
+            <div className="rounded-lg border border-borda bg-carbon overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-3 border-b border-borda bg-carbon-hi">
+                <div>
+                  <div className="text-sm text-off-white font-medium">{templates[activeTemplate].t}</div>
+                  <div className="text-xs text-muted">{templates[activeTemplate].d}</div>
+                </div>
+                <button
+                  onClick={() => copy(templates[activeTemplate].text, activeTemplate)}
+                  className="px-3 py-1.5 rounded-md bg-verde hover:bg-verde-hi text-off-white text-xs font-mono flex items-center gap-2"
+                >
+                  {copied === activeTemplate ? (
+                    <><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7"/></svg> COPIADO</>
+                  ) : (
+                    <><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> COPIAR</>
+                  )}
+                </button>
+              </div>
+              <pre className="p-5 font-mono text-xs md:text-sm text-off-white whitespace-pre-wrap leading-relaxed">{templates[activeTemplate].text}</pre>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // TAB 5 — AÇÕES & PERGUNTAS
+    // ════════════════════════════════════════════════
+    const INITIAL_ACTIONS = {
+      semana: [
+        'Abrir MEI: gov.br/mei → CNAE 8650-0/04',
+        'Criar e-mail profissional no Gmail',
+        'Criar conta no Calendly e conectar ao Google Agenda',
+        'Converter Instagram para conta profissional',
+      ],
+      duas: [
+        'Abrir conta PJ (Nubank PJ ou Inter PJ) com o CNPJ do MEI',
+        'Criar conta InfinitePay com o CNPJ',
+        'Tirar fotos no consultório (briefing a receber)',
+        'Gravar 4 vídeos curtos conforme os roteiros',
+      ],
+      final: [
+        'Revisar e aprovar os 10 posts',
+        'Conseguir 2–3 depoimentos de pacientes anteriores',
+        'Participar da call de treinamento (~1h)',
+      ],
+    };
+
+    function TabAcoes({ checked, setChecked, totalChecked, totalItems }) {
+      const [answers, setAnswers] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('pedro_answers') || '{}'); }
+        catch { return {}; }
+      });
+      const [pedroNome, setPedroNome] = useState(() => localStorage.getItem('pedro_nome') || '');
+      const [sendState, setSendState] = useState('idle'); // idle | sending | sent | error
+      const [errorMsg, setErrorMsg] = useState('');
+
+      const saveAnswer = (key, value) => {
+        const next = { ...answers, [key]: value };
+        setAnswers(next);
+        localStorage.setItem('pedro_answers', JSON.stringify(next));
+      };
+
+      const toggle = (key, idx) => {
+        const current = checked[key] || [];
+        const next = current.includes(idx) ? current.filter(i => i !== idx) : [...current, idx];
+        setChecked({ ...checked, [key]: next });
+      };
+
+      const isChecked = (key, idx) => (checked[key] || []).includes(idx);
+
+      const groups = [
+        { key: 'semana', t: 'Esta semana',         items: INITIAL_ACTIONS.semana, badge: 'URGENTE' },
+        { key: 'duas',   t: 'Nas próximas 2 semanas', items: INITIAL_ACTIONS.duas, badge: 'IMPORTANTE' },
+        { key: 'final',  t: 'Antes da entrega final', items: INITIAL_ACTIONS.final, badge: 'FINAL' },
+      ];
+
+      const perguntas = [
+        { k: 'q1', t: 'Posicionamento', q: 'O texto "O fisioterapeuta que já foi atleta — e sabe o que você precisa para voltar ao esporte" representa você? Mudaria algo?' },
+        { k: 'q2', t: 'CREFITO',        q: 'Qual é o seu número de CREFITO?' },
+        { k: 'q3', t: 'Paciente ideal', q: 'Os dois perfis descritos (atleta lesionado + profissional ativo) estão corretos? Tem algum público relevante que ficou de fora?' },
+        { k: 'q4', t: 'Disponibilidade', q: 'Qual semana você consegue tirar fotos no consultório e gravar os 4 vídeos?' },
+        { k: 'q5', t: 'Depoimentos',    q: 'Você tem contato com pacientes anteriores que toparia deixar um depoimento?' },
+      ];
+
+      return (
+        <div className="fade-in">
+          <SectionHeader
+            eyebrow="PARTE 05 — AÇÕES & PERGUNTAS"
+            title="O que você precisa fazer"
+            sub="Checklist interativo das ações e as perguntas que preciso que você responda antes de iniciar a produção."
+          />
+
+          {/* Progress */}
+          <div className="card p-6 mb-8">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <div className="mono-label mb-1">PROGRESSO GERAL</div>
+                <div className="font-serif-h text-3xl text-off-white">{totalChecked} <span className="text-muted text-xl">/ {totalItems}</span></div>
+              </div>
+              <div className="text-right">
+                <div className="mono-label mb-1">COMPLETO</div>
+                <div className="font-serif-h text-3xl text-areia">{totalItems > 0 ? Math.round((totalChecked/totalItems)*100) : 0}%</div>
+              </div>
+            </div>
+            <div className="progress-bar"><div className="progress-fill" style={{width: `${totalItems > 0 ? (totalChecked/totalItems)*100 : 0}%`}}></div></div>
+          </div>
+
+          {/* Checklists */}
+          <div className="space-y-6 mb-10">
+            {groups.map(g => (
+              <div key={g.key} className="card p-8">
+                <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
+                  <h3 className="font-serif-h text-2xl text-off-white">{g.t}</h3>
+                  <span className="badge accent">{g.badge}</span>
+                </div>
+                <ul className="space-y-3">
+                  {g.items.map((item, i) => {
+                    const cked = isChecked(g.key, i);
+                    return (
+                      <li key={i}>
+                        <button
+                          onClick={() => toggle(g.key, i)}
+                          className="flex items-start gap-3 w-full text-left p-3 rounded-lg hover:bg-carbon-hi transition-colors"
+                        >
+                          <span className={`checkbox ${cked ? 'checked' : ''} mt-0.5`}>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F2F4F0" strokeWidth="3"><path d="M5 12l5 5L20 7"/></svg>
+                          </span>
+                          <span className={`text-sm ${cked ? 'line-through text-muted' : 'text-off-white'}`}>{item}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Perguntas abertas */}
+          <div className="card p-8">
+            <div className="mono-label mb-2">PERGUNTAS PARA VOCÊ RESPONDER</div>
+            <h3 className="font-serif-h text-3xl text-off-white mb-2">Respostas do Pedro</h3>
+            <p className="text-sm text-muted mb-6">Suas respostas ficam salvas automaticamente neste navegador. Quando terminar, clique em <strong className="text-off-white">Enviar para o João</strong> no final para que ele receba tudo por e-mail.</p>
+
+            {/* Identificação */}
+            <div className="p-5 rounded-lg border border-areia/30 bg-carbon-hi mb-6" style={{background:'rgba(200,169,110,0.04)'}}>
+              <label className="mono-label block mb-2" style={{color:'#C8A96E'}}>SEU NOME (para o João identificar o envio)</label>
+              <input
+                type="text"
+                className="input"
+                placeholder="Pedro Gomes"
+                value={pedroNome}
+                onChange={(e) => { setPedroNome(e.target.value); localStorage.setItem('pedro_nome', e.target.value); }}
+              />
+            </div>
+
+            <div className="space-y-6">
+              {perguntas.map((p, i) => (
+                <div key={p.k} className="p-5 rounded-lg border border-borda bg-carbon-hi">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="font-mono text-areia text-xs">0{i+1}</span>
+                    <span className="mono-label" style={{color:'#4E9663'}}>{p.t}</span>
+                  </div>
+                  <p className="text-sm text-off-white mb-3">{p.q}</p>
+                  <textarea
+                    className="textarea"
+                    rows="3"
+                    placeholder="Sua resposta..."
+                    value={answers[p.k] || ''}
+                    onChange={(e) => saveAnswer(p.k, e.target.value)}
+                  ></textarea>
+                </div>
+              ))}
+            </div>
+
+            {/* Status banners */}
+            {sendState === 'sent' && (
+              <div className="mt-6 p-4 rounded-lg border border-verde bg-verde-dim/30 flex items-start gap-3" style={{background:'rgba(42,84,54,0.3)'}}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4E9663" strokeWidth="3" className="flex-shrink-0 mt-0.5"><path d="M5 12l5 5L20 7"/></svg>
+                <div>
+                  <div className="font-medium text-off-white text-sm">Respostas enviadas com sucesso!</div>
+                  <div className="text-xs text-muted mt-1">O João recebeu suas respostas por e-mail. Em breve ele entra em contato.</div>
+                </div>
+              </div>
+            )}
+            {sendState === 'error' && (
+              <div className="mt-6 p-4 rounded-lg border border-red-900/60 bg-red-950/30">
+                <div className="font-medium text-red-300 text-sm mb-1">Erro ao enviar</div>
+                <div className="text-xs text-muted">{errorMsg || 'Tente novamente em alguns segundos. Se persistir, use o botão "Copiar" e me envie pelo WhatsApp.'}</div>
+              </div>
+            )}
+
+            <div className="mt-6 flex gap-3 flex-wrap">
+              <button
+                disabled={sendState === 'sending'}
+                onClick={async () => {
+                  setSendState('sending');
+                  setErrorMsg('');
+
+                  const respostasTexto = perguntas
+                    .map((p, i) => `0${i+1}. ${p.t}\nPergunta: ${p.q}\nResposta: ${answers[p.k] || '(em branco)'}`)
+                    .join('\n\n---\n\n');
+
+                  const checklistTexto = [
+                    `Esta semana: ${(checked.semana?.length || 0)}/${INITIAL_ACTIONS.semana.length}`,
+                    `Próximas 2 semanas: ${(checked.duas?.length || 0)}/${INITIAL_ACTIONS.duas.length}`,
+                    `Antes da entrega final: ${(checked.final?.length || 0)}/${INITIAL_ACTIONS.final.length}`,
+                  ].join(' | ');
+
+                  const payload = {
+                    _subject: `[Pedro Fisio Dashboard] Respostas de ${pedroNome || 'Pedro'}`,
+                    nome: pedroNome || '(não informado)',
+                    enviado_em: new Date().toLocaleString('pt-BR'),
+                    progresso_checklist: checklistTexto,
+                    respostas: respostasTexto,
+                    // campos individuais pra ficar fácil de ler no Formspree
+                    q1_posicionamento: answers.q1 || '(em branco)',
+                    q2_crefito: answers.q2 || '(em branco)',
+                    q3_paciente_ideal: answers.q3 || '(em branco)',
+                    q4_disponibilidade: answers.q4 || '(em branco)',
+                    q5_depoimentos: answers.q5 || '(em branco)',
+                  };
+
+                  try {
+                    const res = await fetch(FORMSPREE_ENDPOINT, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                      body: JSON.stringify(payload),
+                    });
+                    if (res.ok) {
+                      setSendState('sent');
+                      setTimeout(() => setSendState('idle'), 8000);
+                    } else {
+                      const data = await res.json().catch(() => ({}));
+                      setErrorMsg(data.error || `HTTP ${res.status}`);
+                      setSendState('error');
+                    }
+                  } catch (err) {
+                    setErrorMsg(err.message || 'Falha de rede');
+                    setSendState('error');
+                  }
+                }}
+                className="px-5 py-2.5 rounded-lg bg-verde hover:bg-verde-hi text-off-white text-sm font-medium flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {sendState === 'sending' ? (
+                  <>
+                    <svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                    Enviando...
+                  </>
+                ) : sendState === 'sent' ? (
+                  <>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7"/></svg>
+                    Enviado
+                  </>
+                ) : (
+                  <>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    Enviar para o João
+                  </>
+                )}
+              </button>
+              <button
+                onClick={() => {
+                  const text = `Respostas de ${pedroNome || 'Pedro'}\n\n` + perguntas.map((p, i) => `0${i+1}. ${p.t}\n${p.q}\n\nResposta: ${answers[p.k] || '(em branco)'}\n`).join('\n---\n\n');
+                  navigator.clipboard.writeText(text);
+                  alert('Respostas copiadas!');
+                }}
+                className="px-5 py-2.5 rounded-lg border border-borda text-off-white hover:border-verde text-sm"
+              >
+                Copiar (backup)
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm('Limpar todas as respostas?')) {
+                    setAnswers({});
+                    localStorage.removeItem('pedro_answers');
+                  }
+                }}
+                className="px-5 py-2.5 rounded-lg border border-borda text-muted hover:text-off-white hover:border-verde text-sm"
+              >
+                Limpar respostas
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // MAIN APP
+    // ════════════════════════════════════════════════
+    function App() {
+      const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(STORAGE_KEY) === '1');
+      const [active, setActive] = useState('posicionamento');
+      const [checked, setChecked] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('pedro_checked') || '{}'); }
+        catch { return {}; }
+      });
+
+      useEffect(() => {
+        localStorage.setItem('pedro_checked', JSON.stringify(checked));
+      }, [checked]);
+
+      const totalItems = INITIAL_ACTIONS.semana.length + INITIAL_ACTIONS.duas.length + INITIAL_ACTIONS.final.length;
+      const totalChecked = (checked.semana?.length || 0) + (checked.duas?.length || 0) + (checked.final?.length || 0);
+      const progress = totalItems > 0 ? Math.round((totalChecked/totalItems)*100) : 0;
+
+      if (!unlocked) return <PasswordGate onUnlock={() => setUnlocked(true)} />;
+
+      return (
+        <>
+          <Header
+            progress={progress}
+            onLogout={() => { sessionStorage.removeItem(STORAGE_KEY); setUnlocked(false); }}
+          />
+          <TabsNav active={active} setActive={setActive} />
+
+          <main className="max-w-7xl mx-auto px-6 py-10">
+            {active === 'posicionamento' && <TabPosicionamento />}
+            {active === 'paciente'       && <TabPaciente />}
+            {active === 'instagram'      && <TabInstagram />}
+            {active === 'infra'          && <TabInfra />}
+            {active === 'acoes'          && <TabAcoes checked={checked} setChecked={setChecked} totalChecked={totalChecked} totalItems={totalItems} />}
+          </main>
+
+          <footer className="border-t border-borda mt-20 py-8">
+            <div className="max-w-7xl mx-auto px-6 flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="mono-label mb-1">PREPARADO POR</div>
+                <div className="font-serif-h text-lg text-off-white">João Constanski</div>
+              </div>
+              <div className="text-right">
+                <div className="mono-label mb-1">DATA</div>
+                <div className="font-mono text-sm text-muted">ABRIL 2026</div>
+              </div>
+            </div>
+          </footer>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
